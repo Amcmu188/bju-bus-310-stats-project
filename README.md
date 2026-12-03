@@ -2,9 +2,8 @@
 
 **Author:** James Labadorf
 
-**Business question:** [Replace with your one business question]  
-**Segment:** [Replace with your exact segment definition]  
-**Live dashboard:** [Add your `streamlit.app` link here]
+**Business question:** Which city or zone has the highest cancellation rate, and are rider or driver cancellations more common in those locations?
+**Segment:** All recorded pickup locations and cancelled trips, measured at the pickup city and pickup-zone level.
 
 ## How to re-run this project
 
@@ -19,11 +18,22 @@
    pip install -r requirements.txt
    ```
 3. Run the saved SQL queries in `queries/` against the course RideShare database (read-only).
-4. Run the analysis scripts in `analysis/` in order to reproduce your tests, models, and `data/` outputs.
+4. Run `python analysis/run_analysis.py` to reproduce the tests, models, and `data/` outputs.
 5. Launch the dashboard:
    ```bash
    streamlit run app.py
    ```
+
+## Verified findings
+
+- Baseline: 16,827 payments; mean fare $35.93; sample SD $26.44.
+- Houston has the highest city rate at 15.58%, compared with 15.41% in Los Angeles, 14.26% in New York, and 14.15% in Chicago.
+- Welch t-test (zone rates): Houston mean 15.57% versus New York mean 14.26%; difference 1.31 percentage points; t = 2.3446; df = 17.9192; p = 0.0308; 95% CI for the difference 0.14 to 2.48 points.
+- Simple linear regression (40 zones): cancellations = 6.5719 + 0.1352 * requests; r = 0.7212; R-squared = 0.5201; model p = 1.53e-7.
+- Chi-square test: city and cancellation initiator, chi-square = 4.3120; df = 3; p = 0.2297.
+- Top zone: Compton, 81 cancellations / 450 requests = 18.00%; Wilson 95% CI 14.73% to 21.82%.
+
+The denominators include all trip records assigned to a pickup zone. A cancelled trip is counted only when `trips.status = 'cancelled'`.
 
 ## Project layout
 

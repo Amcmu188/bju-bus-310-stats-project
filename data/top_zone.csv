@@ -1,0 +1,2 @@
+rank,location_id,zone_name,city,cancelled_trips,trip_requests,cancellation_rate_pct,ci95_low_pct,ci95_high_pct,ci_method
+1,29,Compton,Los Angeles,81,450,18.0,14.725904211218221,21.815812196011898,Wilson score interval
