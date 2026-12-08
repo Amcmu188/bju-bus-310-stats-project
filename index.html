@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7fb">
+  <meta name="description" content="BUS 310 analysis of ride-share cancellation rates by city and pickup zone.">
+  <title>RideShare | Cancellation Intelligence</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17243b;
+      --muted: #758198;
+      --line: #e8ecf3;
+      --paper: #fff;
+      --canvas: #f5f7fb;
+      --navy: #17243b;
+      --blue: #4169e1;
+      --blue-soft: #edf2ff;
+      --mint: #35bd9b;
+      --mint-soft: #e8f8f3;
+      --orange: #e69b4c;
+      --shadow: 0 8px 26px rgba(27, 44, 75, .045);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--canvas);
+      color: var(--ink);
+      font: 14px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    .app { display: grid; min-height: 100vh; grid-template-columns: 238px minmax(0, 1fr); }
+    aside {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding: 27px 17px;
+      background: #fff;
+      border-right: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; padding: 0 10px; }
+    .brand-mark {
+      width: 36px; height: 36px; display: grid; place-items: center; border-radius: 12px;
+      color: white; font-size: 15px; font-weight: 800;
+      background: linear-gradient(145deg, #5179eb, #3956bd);
+      box-shadow: 0 5px 12px #4169e13d;
+    }
+    .brand-name { font-weight: 750; letter-spacing: -.3px; font-size: 14px; }
+    .brand-sub { color: var(--muted); font-size: 10px; letter-spacing: 1.15px; text-transform: uppercase; }
+    .nav-label { margin: 40px 10px 10px; color: #a0a9b8; font-size: 10px; font-weight: 750; letter-spacing: 1.2px; text-transform: uppercase; }
+    .nav-link {
+      display: flex; align-items: center; gap: 12px; margin: 3px 0; padding: 10px 12px;
+      border-radius: 9px; color: #647087; text-decoration: none; font-size: 12px; font-weight: 600;
+    }
+    .nav-link.active { background: var(--blue-soft); color: var(--blue); }
+    .nav-icon { width: 17px; text-align: center; font-size: 15px; }
+    .side-note { margin-top: auto; padding: 14px; border: 1px solid var(--line); border-radius: 12px; }
+    .side-note strong { display: block; font-size: 11px; }
+    .side-note p { color: var(--muted); font-size: 10px; margin: 5px 0 0; }
+    .status-dot { display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: var(--mint); }
+
+    main { min-width: 0; padding: 30px clamp(20px, 3.8vw, 56px) 36px; }
+    .topline { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 27px; }
+    .crumb { color: var(--muted); font-size: 11px; }
+    .crumb b { color: #4a5870; font-weight: 650; }
+    .updated { color: #8792a5; font-size: 11px; }
+    .heading { display: flex; align-items: end; justify-content: space-between; gap: 20px; margin-bottom: 20px; }
+    .eyebrow { color: var(--blue); font-size: 10px; font-weight: 800; letter-spacing: 1.25px; text-transform: uppercase; }
+    h1 { margin: 4px 0 0; font-size: clamp(24px, 3vw, 32px); line-height: 1.15; letter-spacing: -1.1px; }
+    .intro { margin: 8px 0 0; color: var(--muted); font-size: 12px; }
+    .scope {
+      flex: 0 0 auto; padding: 7px 10px; border: 1px solid #dfe5f0; border-radius: 8px;
+      color: #58667d; background: #fff; font-size: 10px;
+    }
+    .hero {
+      position: relative; overflow: hidden; display: flex; justify-content: space-between; gap: 20px;
+      min-height: 152px; padding: 25px 29px; border-radius: 15px; color: #fff;
+      background: linear-gradient(112deg, #202f52 0%, #293d68 55%, #36528a 100%);
+      box-shadow: 0 10px 22px rgba(35, 54, 91, .12);
+    }
+    .hero::after {
+      content: ""; position: absolute; width: 230px; height: 230px; right: 12%; top: -135px;
+      border: 1px solid #ffffff1b; border-radius: 50%; box-shadow: 0 0 0 35px #ffffff08, 0 0 0 70px #ffffff07;
+    }
+    .hero-copy { position: relative; z-index: 1; max-width: 600px; }
+    .hero-kicker { color: #aebfe8; font-size: 10px; font-weight: 750; letter-spacing: 1.2px; text-transform: uppercase; }
+    .hero h2 { margin: 7px 0 6px; font-size: clamp(17px, 2vw, 22px); letter-spacing: -.4px; }
+    .hero p { margin: 0; color: #d3dcf0; font-size: 11px; }
+    .hero-stat { position: relative; z-index: 1; align-self: center; min-width: 172px; padding-left: 22px; border-left: 1px solid #ffffff30; }
+    .hero-stat small { color: #bdc9e2; font-size: 10px; }
+    .hero-stat strong { display: block; margin-top: 2px; font-size: 32px; letter-spacing: -1.5px; }
+    .hero-stat span { color: #cbd6ed; font-size: 10px; }
+
+    .metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 13px; margin: 16px 0 19px; }
+    .metric, .panel { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); }
+    .metric { min-height: 105px; padding: 15px 16px; }
+    .metric-label { color: var(--muted); font-size: 10px; font-weight: 600; }
+    .metric-value { margin-top: 6px; font-size: 24px; font-weight: 750; letter-spacing: -.8px; }
+    .metric-note { color: #8993a5; font-size: 10px; }
+    .metric-accent { color: var(--blue); }
+
+    .scenario { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 18px; margin: 0 0 16px; }
+    .scenario-controls, .scenario-results { padding: 18px 19px; }
+    .scenario-controls { background: #fff; border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); }
+    .scenario-results { color: #fff; background: linear-gradient(118deg, #1d7b70, #21927e); border-radius: 12px; box-shadow: 0 8px 24px #187d6b1c; }
+    .scenario h3 { margin: 0; font-size: 13px; letter-spacing: -.15px; }
+    .scenario .panel-sub { margin-bottom: 14px; }
+    .scenario-results .panel-sub { color: #d3eee7; }
+    .scenario-form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .scenario-field label { display: block; margin-bottom: 5px; color: #6d798d; font-size: 9px; font-weight: 700; }
+    .scenario-field select { width: 100%; height: 33px; padding: 0 9px; border: 1px solid #e4e8f0; border-radius: 7px; color: #526078; background: #fff; font: inherit; font-size: 10px; }
+    .range-field { grid-column: 1 / -1; }
+    .range-label { display: flex; justify-content: space-between; align-items: baseline; }
+    .range-label output { color: var(--blue); font-size: 12px; font-weight: 800; }
+    input[type="range"] { width: 100%; height: 5px; accent-color: var(--blue); cursor: pointer; }
+    .range-hint { display: flex; justify-content: space-between; color: #9aa3b1; font-size: 9px; }
+    .scenario-results-head { display: flex; align-items: start; justify-content: space-between; gap: 8px; }
+    .scenario-badge { padding: 4px 7px; border-radius: 5px; color: #e5fff8; background: #ffffff20; font-size: 9px; white-space: nowrap; }
+    .scenario-outputs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin-top: 12px; }
+    .scenario-output { padding: 10px; border: 1px solid #ffffff24; border-radius: 8px; background: #ffffff0d; }
+    .scenario-output span { display: block; color: #d1e9e3; font-size: 9px; }
+    .scenario-output strong { display: block; margin-top: 3px; font-size: 18px; letter-spacing: -.4px; }
+    .scenario-output small { color: #d1e9e3; font-size: 9px; }
+    .scenario-disclaimer { margin: 10px 0 0; color: #d7eee8; font-size: 9px; }
+
+    .grid-main { display: grid; grid-template-columns: minmax(0, 1.18fr) minmax(290px, .82fr); gap: 15px; }
+    .panel { min-width: 0; padding: 18px 19px; }
+    .panel-head { display: flex; align-items: start; justify-content: space-between; gap: 12px; margin-bottom: 13px; }
+    .panel h3 { margin: 0; font-size: 13px; letter-spacing: -.15px; }
+    .panel-sub { margin-top: 3px; color: var(--muted); font-size: 10px; }
+    .panel-link { color: var(--blue); font-size: 10px; font-weight: 700; text-decoration: none; white-space: nowrap; }
+    .city-chart { display: grid; gap: 15px; padding: 8px 0 3px; }
+    .city-row { display: grid; grid-template-columns: 91px minmax(50px, 1fr) 48px; align-items: center; gap: 10px; }
+    .city-label { color: #59667b; font-size: 10px; font-weight: 650; }
+    .bar-track { height: 8px; overflow: hidden; background: #f0f2f7; border-radius: 8px; }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, #5d82ed, #4266d6); border-radius: inherit; }
+    .city-row:first-child .bar-fill { background: linear-gradient(90deg, #35bd9b, #62cba8); }
+    .city-rate { text-align: right; font-size: 10px; font-weight: 750; }
+    .city-foot { display: flex; justify-content: space-between; gap: 10px; margin-top: 16px; padding-top: 11px; border-top: 1px solid #f0f2f6; color: var(--muted); font-size: 9px; }
+
+    .initiator-list { display: grid; gap: 13px; padding-top: 5px; }
+    .initiator-title { display: flex; justify-content: space-between; margin-bottom: 5px; color: #59667b; font-size: 10px; }
+    .stack { display: flex; height: 9px; overflow: hidden; border-radius: 7px; background: #edf0f5; }
+    .stack-rider { background: #5478e6; }
+    .stack-driver { background: #8edbc3; }
+    .legend { display: flex; gap: 14px; margin-top: 14px; color: var(--muted); font-size: 9px; }
+    .legend i { display: inline-block; width: 7px; height: 7px; margin-right: 5px; border-radius: 2px; }
+
+    .zone-panel { margin-top: 15px; padding-bottom: 9px; }
+    .zone-controls { display: flex; align-items: center; gap: 8px; }
+    .zone-controls select, .zone-controls input {
+      height: 31px; padding: 0 9px; border: 1px solid #e4e8f0; border-radius: 7px; outline: none;
+      color: #526078; background: #fff; font: inherit; font-size: 10px;
+    }
+    .zone-controls input { width: 150px; }
+    .zone-controls select:focus, .zone-controls input:focus { border-color: #9aaff2; box-shadow: 0 0 0 2px #4169e11a; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th { padding: 9px 10px; border-bottom: 1px solid var(--line); color: #8993a5; font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: .45px; white-space: nowrap; }
+    td { padding: 9px 10px; border-bottom: 1px solid #f0f2f6; color: #526078; font-size: 10px; white-space: nowrap; }
+    tbody tr:hover { background: #fafbfe; }
+    td:first-child { color: var(--ink); font-weight: 700; }
+    .zone-place { display: flex; align-items: center; gap: 8px; }
+    .rank { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 6px; color: #7d899b; background: #f1f3f7; font-size: 9px; }
+    tbody tr:first-child .rank { color: #168b70; background: var(--mint-soft); }
+    .rate-cell { min-width: 135px; }
+    .rate-cell strong { display: inline-block; width: 43px; color: var(--ink); }
+    .rate-mini { display: inline-block; vertical-align: middle; width: 63px; height: 5px; margin-left: 5px; background: #eff1f5; border-radius: 5px; }
+    .rate-mini i { display: block; height: 100%; background: #6483e7; border-radius: inherit; }
+    .table-empty { padding: 25px; text-align: center; color: var(--muted); }
+    .bottom-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; margin-top: 15px; }
+    .stat-card { min-height: 151px; padding: 16px 17px; }
+    .stat-tag { display: inline-flex; padding: 4px 7px; border-radius: 5px; color: #586aa5; background: #f0f3ff; font-size: 9px; font-weight: 750; text-transform: uppercase; letter-spacing: .4px; }
+    .stat-tag.neutral { color: #6d788a; background: #f1f3f6; }
+    .stat-value { margin-top: 12px; font-size: 21px; font-weight: 750; letter-spacing: -.5px; }
+    .stat-detail { margin-top: 4px; color: var(--muted); font-size: 10px; }
+    .stat-caveat { margin-top: 8px; color: #79869a; font-size: 9px; }
+    .method { display: flex; justify-content: space-between; gap: 20px; margin-top: 16px; padding: 11px 2px 0; border-top: 1px solid var(--line); color: #8a94a5; font-size: 9px; }
+    .method strong { color: #667287; font-weight: 650; }
+
+    @media (max-width: 1020px) {
+      .app { grid-template-columns: 190px minmax(0, 1fr); }
+      aside { padding-inline: 12px; }
+      main { padding-inline: 24px; }
+      .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-main { grid-template-columns: 1fr; }
+      .initiator-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .scenario { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 680px) {
+      .app { display: block; }
+      aside { position: static; height: auto; padding: 12px 16px; border-right: 0; border-bottom: 1px solid var(--line); }
+      .brand { padding: 0; }
+      .nav-label, .nav-link, .side-note { display: none; }
+      main { padding: 20px 15px 28px; }
+      .topline { margin-bottom: 20px; }
+      .heading { align-items: start; flex-direction: column; gap: 10px; }
+      .hero { min-height: auto; padding: 20px; }
+      .hero-stat { min-width: 110px; padding-left: 14px; }
+      .hero-stat strong { font-size: 27px; }
+      .metrics { gap: 9px; }
+      .metric { min-height: 90px; padding: 12px; }
+      .metric-value { font-size: 21px; }
+      .scenario-controls, .scenario-results { padding: 15px 13px; }
+      .scenario-outputs { gap: 6px; }
+      .scenario-output { padding: 8px 7px; }
+      .scenario-output strong { font-size: 16px; }
+      .panel { padding: 15px 13px; }
+      .initiator-list { grid-template-columns: 1fr; }
+      .zone-panel .panel-head { align-items: start; flex-direction: column; }
+      .zone-controls { width: 100%; }
+      .zone-controls select { flex: 0 0 130px; }
+      .zone-controls input { flex: 1; min-width: 0; }
+      .bottom-grid { grid-template-columns: 1fr; }
+      .stat-card { min-height: 125px; }
+      .method { flex-direction: column; gap: 5px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside aria-label="Dashboard navigation">
+      <div class="brand">
+        <div class="brand-mark">R</div>
+        <div><div class="brand-name">RideShare</div><div class="brand-sub">BUS 310 analytics</div></div>
+      </div>
+      <div class="nav-label">Workspace</div>
+      <a class="nav-link active" href="#overview"><span class="nav-icon">◫</span>Overview</a>
+      <a class="nav-link" href="#zones"><span class="nav-icon">⌖</span>Pickup zones</a>
+      <a class="nav-link" href="#findings"><span class="nav-icon">▤</span>Statistical findings</a>
+      <div class="side-note">
+        <strong><span class="status-dot"></span>Analysis verified</strong>
+        <p>Computed from the supplied SQLite project data. No live or personal data.</p>
+      </div>
+    </aside>
+
+    <main id="overview">
+      <div class="topline">
+        <div class="crumb">Analytics <span aria-hidden="true">/</span> <b>Cancellation overview</b></div>
+        <div class="updated">BUS 310 · RideShare analysis</div>
+      </div>
+
+      <section class="heading">
+        <div>
+          <div class="eyebrow">Service reliability · 4 cities · 40 pickup zones</div>
+          <h1>Cancellation intelligence</h1>
+          <p class="intro">Where are cancellations concentrated, and who initiates them?</p>
+        </div>
+        <div class="scope">Scope: all recorded trip requests</div>
+      </section>
+
+      <section class="hero" aria-label="Key finding">
+        <div class="hero-copy">
+          <div class="hero-kicker">Highest pickup-zone cancellation rate</div>
+          <h2>Compton is the zone to watch.</h2>
+          <p>Its rate is the highest of 40 zones. Prioritize a review of local cancellation reasons and service conditions.</p>
+        </div>
+        <div class="hero-stat">
+          <small>Compton · Los Angeles</small>
+          <strong>18.00%</strong>
+          <span>81 cancellations from 450 requests</span>
+        </div>
+      </section>
+
+      <section class="metrics" aria-label="Summary metrics">
+        <article class="metric"><div class="metric-label">Trip requests</div><div class="metric-value">20,000</div><div class="metric-note">All trip records in analysis</div></article>
+        <article class="metric"><div class="metric-label">Cancelled trips</div><div class="metric-value">2,966</div><div class="metric-note">14.83% overall cancellation rate</div></article>
+        <article class="metric"><div class="metric-label">Highest city rate</div><div class="metric-value metric-accent">15.58%</div><div class="metric-note">Houston · 830 of 5,329 requests</div></article>
+        <article class="metric"><div class="metric-label">Initiated by riders</div><div class="metric-value">69.8%</div><div class="metric-note">2,069 of 2,966 cancellations</div></article>
+      </section>
+
+      <section class="scenario" aria-label="What-if scenario simulator">
+        <div class="scenario-controls">
+          <div class="eyebrow">Scenario lab</div>
+          <h3>Try a cancellation-reduction scenario</h3>
+          <div class="panel-sub">Change the assumptions below to see the estimated impact.</div>
+          <div class="scenario-form">
+            <div class="scenario-field">
+              <label for="scenarioCity">City to improve</label>
+              <select id="scenarioCity">
+                <option>Houston</option><option>Los Angeles</option><option>New York</option><option>Chicago</option>
+              </select>
+            </div>
+            <div class="scenario-field">
+              <label for="scenarioSource">Cancellation source</label>
+              <select id="scenarioSource">
+                <option value="all">All cancellations</option><option value="rider">Rider-initiated</option><option value="driver">Driver-initiated</option>
+              </select>
+            </div>
+            <div class="scenario-field range-field">
+              <div class="range-label">
+                <label for="scenarioReduction">Assumed reduction in selected cancellations</label>
+                <output id="scenarioReductionValue" for="scenarioReduction">20%</output>
+              </div>
+              <input id="scenarioReduction" type="range" min="0" max="100" step="5" value="20">
+              <div class="range-hint"><span>0% · no change</span><span>100% · eliminate selected cancellations</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="scenario-results" aria-live="polite">
+          <div class="scenario-results-head">
+            <div><h3>Estimated scenario impact</h3><div class="panel-sub" id="scenarioSummary">Houston · all cancellations</div></div>
+            <span class="scenario-badge">Hypothetical</span>
+          </div>
+          <div class="scenario-outputs">
+            <div class="scenario-output"><span>Cancellations avoided</span><strong id="avoidedOutput">—</strong><small>trips in selected city</small></div>
+            <div class="scenario-output"><span>City cancellation rate</span><strong id="cityRateOutput">—</strong><small id="cityRateChange">—</small></div>
+            <div class="scenario-output"><span>Overall cancellation rate</span><strong id="overallRateOutput">—</strong><small id="overallRateChange">—</small></div>
+          </div>
+          <p class="scenario-disclaimer">Illustrative estimate based on historical counts. It assumes request volume stays constant and makes no causal claim.</p>
+        </div>
+      </section>
+
+      <section class="grid-main">
+        <article class="panel">
+          <div class="panel-head">
+            <div><h3>Cancellation rate by city</h3><div class="panel-sub">Cancelled trips ÷ all pickup requests</div></div>
+            <a class="panel-link" href="#zones">Explore zones ↓</a>
+          </div>
+          <div class="city-chart" id="cityChart" aria-label="City cancellation rates"></div>
+          <div class="city-foot"><span>Houston leads by 0.17 percentage points over Los Angeles.</span><span>20,000 requests</span></div>
+        </article>
+        <article class="panel">
+          <div class="panel-head">
+            <div><h3>Cancellation initiator by city</h3><div class="panel-sub">Share of city cancellations</div></div>
+          </div>
+          <div class="initiator-list" id="initiatorChart"></div>
+          <div class="legend"><span><i style="background:#5478e6"></i>Rider-initiated</span><span><i style="background:#8edbc3"></i>Driver-initiated</span></div>
+        </article>
+      </section>
+
+      <section class="panel zone-panel" id="zones">
+        <div class="panel-head">
+          <div><h3>Pickup-zone leaderboard</h3><div class="panel-sub">All 40 zones ranked by cancellation rate · filter by city or zone</div></div>
+          <div class="zone-controls">
+            <label for="cityFilter" hidden>Filter by city</label>
+            <select id="cityFilter">
+              <option value="All">All cities</option>
+              <option>Houston</option><option>New York</option><option>Chicago</option><option>Los Angeles</option>
+            </select>
+            <label for="zoneSearch" hidden>Search zones</label>
+            <input id="zoneSearch" type="search" placeholder="Search zone…" autocomplete="off">
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Rank / zone</th><th>City</th><th>Cancelled</th><th>Requests</th><th>Cancellation rate</th></tr></thead>
+            <tbody id="zoneRows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="bottom-grid" id="findings" aria-label="Statistical findings">
+        <article class="panel stat-card">
+          <span class="stat-tag">Welch t-test · zone rates</span>
+          <div class="stat-value">p = 0.0308</div>
+          <div class="stat-detail">Houston 15.57% vs. New York 14.26%</div>
+          <div class="stat-caveat">Difference 1.31 points · 95% CI 0.14 to 2.48 · statistically significant at α = .05.</div>
+        </article>
+        <article class="panel stat-card">
+          <span class="stat-tag neutral">Chi-square · city × initiator</span>
+          <div class="stat-value">p = 0.2297</div>
+          <div class="stat-detail">χ²(3) = 4.312 · minimum expected count 199.6</div>
+          <div class="stat-caveat">No statistically significant association detected; this is not proof of no association.</div>
+        </article>
+        <article class="panel stat-card">
+          <span class="stat-tag">Regression · zone counts</span>
+          <div class="stat-value">R² = 0.5201</div>
+          <div class="stat-detail">Slope 0.1352 cancellations per request</div>
+          <div class="stat-caveat">Counts rise with exposure. This model does not show that higher-volume zones have greater cancellation risk.</div>
+        </article>
+      </section>
+
+      <footer class="method">
+        <span><strong>Definition:</strong> Cancellation rate = trips with status “cancelled” ÷ all trip requests.</span>
+        <span><strong>Data check:</strong> 20,000 trip-location join rows; 0 dropped. 2,966 cancellation records matched cancelled trips.</span>
+        <span>95% CI for Compton: Wilson score interval, 14.73%–21.82%.</span>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    const cities = [
+      { city: "Houston", requests: 5329, cancelled: 830, rate: 15.5751548133, rider: 584, driver: 246 },
+      { city: "Los Angeles", requests: 4284, cancelled: 660, rate: 15.4061624648, rider: 443, driver: 217 },
+      { city: "New York", requests: 5694, cancelled: 812, rate: 14.2606252199, rider: 584, driver: 228 },
+      { city: "Chicago", requests: 4693, cancelled: 664, rate: 14.1487320903, rider: 458, driver: 206 }
+    ];
+    const zones = [
+      ["Los Angeles","Compton",450,81],["Chicago","Hyde Park",449,78],["Los Angeles","Downtown LA",433,75],
+      ["Los Angeles","Santa Monica",433,74],["Houston","Energy Corridor",535,91],["Houston","IAH Airport",521,87],
+      ["Houston","The Heights",531,88],["Houston","Medical Center",556,92],["Los Angeles","Burbank",397,64],
+      ["New York","Midtown Manhattan",551,88],["Houston","Galleria",521,83],["Houston","Hobby Airport",540,86],
+      ["New York","Grand Central",563,87],["Los Angeles","Union Station LA",415,64],["New York","JFK Airport",578,89],
+      ["Los Angeles","LAX Airport",416,64],["Chicago","Union Station",490,75],["Chicago","The Loop",473,70],
+      ["Houston","Downtown Houston",568,83],["Los Angeles","Venice Beach",441,64],["New York","Upper West Side",593,86],
+      ["New York","Flushing",607,88],["Houston","Greenway Plaza",505,73],["Houston","Midtown Houston",514,74],
+      ["New York","Harlem",563,81],["Los Angeles","Pasadena",411,59],["Los Angeles","Westwood",448,64],
+      ["Chicago","Wicker Park",468,66],["Chicago","Midway Airport",490,69],["Chicago","Lincoln Park",467,65],
+      ["New York","Times Square",582,81],["New York","Brooklyn Heights",498,69],["Chicago","Logan Square",462,64],
+      ["Houston","Sugar Land",538,73],["Chicago","Navy Pier",494,67],["New York","Greenwich Village",593,78],
+      ["Chicago","River North",434,57],["Los Angeles","Hollywood",440,51],["New York","LaGuardia Airport",566,65],
+      ["Chicago","O'Hare Airport",466,53]
+    ].map(([city, zone, requests, cancelled]) => ({
+      city, zone, requests, cancelled, rate: cancelled / requests * 100
+    }));
+
+    const fmt = number => new Intl.NumberFormat("en-US").format(number);
+    document.getElementById("cityChart").innerHTML = cities.map((row, index) => `
+      <div class="city-row">
+        <div class="city-label">${row.city}</div>
+        <div class="bar-track"><div class="bar-fill" style="width:${row.rate / 20 * 100}%"></div></div>
+        <div class="city-rate">${row.rate.toFixed(2)}%</div>
+      </div>`).join("");
+
+    document.getElementById("initiatorChart").innerHTML = cities.map(row => {
+      const total = row.rider + row.driver;
+      const riderShare = row.rider / total * 100;
+      return `<div>
+        <div class="initiator-title"><span>${row.city}</span><span>${riderShare.toFixed(1)}% rider</span></div>
+        <div class="stack" role="img" aria-label="${row.city}: ${row.rider} rider, ${row.driver} driver cancellations">
+          <div class="stack-rider" style="width:${riderShare}%"></div><div class="stack-driver" style="width:${100-riderShare}%"></div>
+        </div>
+      </div>`;
+    }).join("");
+
+    const tableBody = document.getElementById("zoneRows");
+    const cityFilter = document.getElementById("cityFilter");
+    const zoneSearch = document.getElementById("zoneSearch");
+    function renderZones() {
+      const city = cityFilter.value;
+      const term = zoneSearch.value.trim().toLowerCase();
+      const filtered = zones.filter(row =>
+        (city === "All" || row.city === city) &&
+        (!term || row.zone.toLowerCase().includes(term) || row.city.toLowerCase().includes(term))
+      );
+      if (!filtered.length) {
+        tableBody.innerHTML = '<tr><td class="table-empty" colspan="5">No pickup zones match your search.</td></tr>';
+        return;
+      }
+      tableBody.innerHTML = filtered.map((row, index) => `
+        <tr>
+          <td><div class="zone-place"><span class="rank">${index + 1}</span>${row.zone}</div></td>
+          <td>${row.city}</td>
+          <td>${fmt(row.cancelled)}</td>
+          <td>${fmt(row.requests)}</td>
+          <td class="rate-cell"><strong>${row.rate.toFixed(2)}%</strong><span class="rate-mini"><i style="width:${row.rate / 20 * 100}%"></i></span></td>
+        </tr>`).join("");
+    }
+    cityFilter.addEventListener("change", renderZones);
+    zoneSearch.addEventListener("input", renderZones);
+    renderZones();
+
+    const scenarioCity = document.getElementById("scenarioCity");
+    const scenarioSource = document.getElementById("scenarioSource");
+    const scenarioReduction = document.getElementById("scenarioReduction");
+    const scenarioReductionValue = document.getElementById("scenarioReductionValue");
+    const overallRequests = cities.reduce((sum, city) => sum + city.requests, 0);
+    const overallCancelled = cities.reduce((sum, city) => sum + city.cancelled, 0);
+    const sourceLabels = { all: "all cancellations", rider: "rider-initiated cancellations", driver: "driver-initiated cancellations" };
+    const pct = value => `${value.toFixed(2)}%`;
+    function updateScenario() {
+      const city = cities.find(row => row.city === scenarioCity.value);
+      const source = scenarioSource.value;
+      const base = source === "all" ? city.cancelled : city[source];
+      const reduction = Number(scenarioReduction.value) / 100;
+      const avoided = base * reduction;
+      const cityRate = city.cancelled / city.requests * 100;
+      const scenarioCityRate = (city.cancelled - avoided) / city.requests * 100;
+      const overallRate = overallCancelled / overallRequests * 100;
+      const scenarioOverallRate = (overallCancelled - avoided) / overallRequests * 100;
+      document.getElementById("scenarioReductionValue").textContent = `${scenarioReduction.value}%`;
+      document.getElementById("scenarioSummary").textContent = `${city.city} · ${sourceLabels[source]}`;
+      document.getElementById("avoidedOutput").textContent = fmt(Math.round(avoided));
+      document.getElementById("cityRateOutput").textContent = pct(scenarioCityRate);
+      document.getElementById("cityRateChange").textContent = `${pct(cityRate)} baseline · −${(cityRate - scenarioCityRate).toFixed(2)} pp`;
+      document.getElementById("overallRateOutput").textContent = pct(scenarioOverallRate);
+      document.getElementById("overallRateChange").textContent = `${pct(overallRate)} baseline · −${(overallRate - scenarioOverallRate).toFixed(2)} pp`;
+    }
+    scenarioCity.addEventListener("change", updateScenario);
+    scenarioSource.addEventListener("change", updateScenario);
+    scenarioReduction.addEventListener("input", updateScenario);
+    updateScenario();
+  </script>
+</body>
+</html>

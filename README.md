@@ -19,10 +19,14 @@
    ```
 3. Run the saved SQL queries in `queries/` against the course RideShare database (read-only).
 4. Run `python analysis/run_analysis.py` to reproduce the tests, models, and `data/` outputs.
-5. Launch the dashboard:
+5. Launch the interactive Python dashboard locally:
    ```bash
    streamlit run app.py
    ```
+
+## GitHub Pages dashboard
+
+The static, self-contained dashboard is in `index.html` and can be hosted without Python or a build step. Its scenario lab lets visitors choose a city, cancellation source, and hypothetical reduction to estimate the change in cancellation counts and rates; these are illustrative estimates, not causal forecasts. In the repository's GitHub settings, open **Pages**, select **Deploy from a branch**, choose the `main` branch and `/ (root)` folder, then save. GitHub will display the published URL in the Pages settings. The dashboard works on GitHub Pages and can also be opened locally as `index.html`.
 
 ## Verified findings
 
