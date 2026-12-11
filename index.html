@@ -86,7 +86,7 @@
       content: ""; position: absolute; width: 230px; height: 230px; right: 12%; top: -135px;
       border: 1px solid #ffffff1b; border-radius: 50%; box-shadow: 0 0 0 35px #ffffff08, 0 0 0 70px #ffffff07;
     }
-    .hero-copy { position: relative; z-index: 1; max-width: 600px; }
+    .hero-copy { position: relative; z-index: 1; max-width: 660px; }
     .hero-kicker { color: #aebfe8; font-size: 10px; font-weight: 750; letter-spacing: 1.2px; text-transform: uppercase; }
     .hero h2 { margin: 7px 0 6px; font-size: clamp(17px, 2vw, 22px); letter-spacing: -.4px; }
     .hero p { margin: 0; color: #d3dcf0; font-size: 11px; }
@@ -199,8 +199,8 @@
       main { padding: 20px 15px 28px; }
       .topline { margin-bottom: 20px; }
       .heading { align-items: start; flex-direction: column; gap: 10px; }
-      .hero { min-height: auto; padding: 20px; }
-      .hero-stat { min-width: 110px; padding-left: 14px; }
+      .hero { display: block; min-height: auto; padding: 20px; }
+      .hero-stat { min-width: 0; margin-top: 14px; padding: 12px 0 0; border-top: 1px solid #ffffff30; border-left: 0; }
       .hero-stat strong { font-size: 27px; }
       .metrics { gap: 9px; }
       .metric { min-height: 90px; padding: 12px; }
@@ -246,21 +246,21 @@
 
       <section class="heading">
         <div>
-          <div class="eyebrow">Service reliability · 4 cities · 40 pickup zones</div>
-          <h1>Cancellation intelligence</h1>
-          <p class="intro">Where are cancellations concentrated, and who initiates them?</p>
+          <div class="eyebrow">Business question · cancellations by city and pickup zone</div>
+          <h1>Where are cancellation rates highest—and who initiates them?</h1>
+          <p class="intro">Cancellation rate = cancelled trips ÷ all trip requests.</p>
         </div>
-        <div class="scope">Scope: all recorded trip requests</div>
+        <div class="scope">20,000 requests · 4 cities · 40 zones</div>
       </section>
 
       <section class="hero" aria-label="Key finding">
         <div class="hero-copy">
-          <div class="hero-kicker">Highest pickup-zone cancellation rate</div>
-          <h2>Compton is the zone to watch.</h2>
-          <p>Its rate is the highest of 40 zones. Prioritize a review of local cancellation reasons and service conditions.</p>
+          <div class="hero-kicker">Answer at a glance</div>
+          <h2>Compton leads by zone; Houston leads by city.</h2>
+          <p>Compton: 18.00% (81 of 450 requests). Houston: 15.58% (830 of 5,329). Riders initiated 69.8% of cancellations overall and the majority in every city.</p>
         </div>
         <div class="hero-stat">
-          <small>Compton · Los Angeles</small>
+          <small>Highest zone rate · Compton, Los Angeles</small>
           <strong>18.00%</strong>
           <span>81 cancellations from 450 requests</span>
         </div>
@@ -326,7 +326,7 @@
         </article>
         <article class="panel">
           <div class="panel-head">
-            <div><h3>Cancellation initiator by city</h3><div class="panel-sub">Share of city cancellations</div></div>
+            <div><h3>Who initiates cancellations?</h3><div class="panel-sub">Riders are the majority in every city · share of city cancellations</div></div>
           </div>
           <div class="initiator-list" id="initiatorChart"></div>
           <div class="legend"><span><i style="background:#5478e6"></i>Rider-initiated</span><span><i style="background:#8edbc3"></i>Driver-initiated</span></div>

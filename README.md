@@ -26,7 +26,9 @@
 
 ## GitHub Pages dashboard
 
-The static, self-contained dashboard is in `index.html` and can be hosted without Python or a build step. Its scenario lab lets visitors choose a city, cancellation source, and hypothetical reduction to estimate the change in cancellation counts and rates; these are illustrative estimates, not causal forecasts. In the repository's GitHub settings, open **Pages**, select **Deploy from a branch**, choose the `main` branch and `/ (root)` folder, then save. GitHub will display the published URL in the Pages settings. The dashboard works on GitHub Pages and can also be opened locally as `index.html`.
+Live site: https://amcmu188.github.io/bju-bus-310-stats-project/
+
+The static, self-contained dashboard is in `index.html` and can be hosted without Python or a build step. Its scenario lab lets visitors choose a city, cancellation source, and hypothetical reduction to estimate the change in cancellation counts and rates; these are illustrative estimates, not causal forecasts. The dashboard works on GitHub Pages and can also be opened locally as `index.html`. To configure Pages in a fork, open **Settings → Pages**, select **Deploy from a branch**, choose the `main` branch and `/ (root)` folder, then save.
 
 ## Verified findings
 
